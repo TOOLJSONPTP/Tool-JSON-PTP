@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WMS/ TMS Json Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* Citek palette: Peacock #00586F, Navy #285E89, Lime #A2D45E, Light teal #E2F1F6, Slate #546E7A
+   Fonts: Montserrat (titles), Myriad Pro (body, Source Sans 3 fallback) */
+:root{box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px);
+--pk:#00586F;--nv:#285E89;--lm:#A2D45E;
+--bg:#f4f7f8;--surf:#fff;--ink:#1b2a30;--mute:#546E7A;--line:#cfdde2;--acc:#00586F;--acc2:#285E89;--acc-ink:#fff;--ok:#3d7a1a;--err:#b3261e;--code:#E2F1F6;--rowalt:#f6fbfc}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1a1e;--surf:#13252b;--ink:#e6eef0;--mute:#9fb3ba;--line:#2a4049;--acc:#3aa6c2;--acc2:#9cc6e8;--acc-ink:#071a20;--ok:#A2D45E;--err:#ff8a80;--code:#0f2026;--rowalt:#112228}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1a1e;--surf:#13252b;--ink:#e6eef0;--mute:#9fb3ba;--line:#2a4049;--acc:#3aa6c2;--acc2:#9cc6e8;--acc-ink:#071a20;--ok:#A2D45E;--err:#ff8a80;--code:#0f2026;--rowalt:#112228}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.45 "Myriad Pro","Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--pk);color:#fff;border-bottom:4px solid var(--lm);padding:calc(14px + env(safe-area-inset-top,0px)) 20px 16px}
+header .brand{font:700 13px "Montserrat",sans-serif;letter-spacing:.02em;color:#fff;margin:0 0 6px}
+header .brand i{font-style:normal;color:var(--lm)}
+.hrow{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.logo{background:#fff;border-radius:6px;padding:6px 12px;display:inline-flex;align-items:center;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.logo img{height:38px;width:auto;display:block}
+.htxt{flex:1}
+@media (max-width:600px){.logo img{height:30px}}
+h1{font:700 22px/1.15 "Montserrat",sans-serif;margin:0 0 4px}
+header p{margin:0;color:#d7ecf2;font-size:13.5px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin:16px 20px 12px;padding:14px 16px;background:var(--surf);border:1px solid var(--line);border-left:4px solid var(--pk);border-radius:6px}
+.bar label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--mute)}
+select,input,button,textarea{font:inherit;color:var(--ink)}
+select,input{background:var(--surf);border:1px solid var(--line);border-radius:4px;padding:7px 9px;min-width:130px;min-height:36px}
+select:hover,input:hover{border-color:var(--acc2)}
+button{border:1px solid var(--acc2);background:var(--surf);color:var(--acc2);border-radius:4px;padding:7px 14px;cursor:pointer;font-weight:600;min-height:36px;transition:background .15s,border-color .15s}
+button:hover{background:var(--code)}
+button.p{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+button.p:hover{background:var(--nv);border-color:var(--nv)}
+button.d{border-color:var(--err);color:var(--err)}
+button.d:hover{background:color-mix(in srgb,var(--err) 10%,transparent)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--lm);outline-offset:1px}
+.sp{flex:1}
+.panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:0 20px 20px}
+@media (max-width:820px){.panes{grid-template-columns:minmax(0,1fr)}}
+.pane{background:var(--surf);border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.ph{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--code);border-bottom:2px solid var(--pk);flex-wrap:wrap}
+.ph b{font:700 13.5px "Montserrat",sans-serif;color:var(--acc)}
+.st{font-size:12px;margin-left:auto;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--surf)}
+.st:empty{display:none}
+.st.ok{color:var(--ok)}.st.err{color:var(--err)}
+.ph button{padding:3px 10px;font-size:12.5px;min-height:28px}
+textarea{width:100%;height:56vh;min-height:300px;border:0;background:var(--surf);padding:12px;resize:vertical;font:12.5px/1.55 "JetBrains Mono",ui-monospace,Consolas,Menlo,monospace;tab-size:2}
+dialog{border:1px solid var(--line);border-radius:8px;background:var(--surf);color:var(--ink);width:min(780px,94vw);padding:0;overflow:hidden}
+dialog::backdrop{background:rgba(0,40,52,.45)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--pk);color:#fff;border-bottom:4px solid var(--lm)}
+.dh b{font:700 15px "Montserrat",sans-serif}
+.dh button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.5);color:#fff}
+.dh button:hover{background:rgba(255,255,255,.24)}
+.dbody{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:340px}
+@media (max-width:640px){.dbody{grid-template-columns:minmax(0,1fr)}}
+.plist{border-right:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:3px;max-height:420px;overflow:auto;background:var(--rowalt)}
+.plist button{text-align:left;border-color:transparent;background:transparent;color:var(--ink);font-weight:500}
+.plist button:hover{background:var(--code)}
+.plist button.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.form{padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;align-content:start}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--mute)}
+.form input{width:100%;font-weight:400}
+.form .w{grid-column:1/-1}
+.act{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.gen{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:end;padding:12px 16px;border-top:1px solid var(--line);background:var(--rowalt)}.gen label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--mute)}.gen input{width:90px;min-width:0}
+.hint{font-size:12.5px;color:var(--mute);padding:8px 16px 12px}
+.foot{margin:0 20px 20px;font-size:12px;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--pk);color:#fff;border-left:4px solid var(--lm);padding:9px 16px;border-radius:4px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#toast.on{opacity:1}
+@media (max-width:600px){.bar,.panes{margin-left:12px;margin-right:12px}header{padding-left:14px;padding-right:14px}}
+@media (prefers-reduced-motion:reduce){#toast,button{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<div class="hrow"><span class="logo"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAAA/CAYAAAC2GMfLAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAFxEAABcRAcom8z8AABgMSURBVHhe7V0HWJRX1gZLYmLWbLKbTTbZZnrb9u8++bPZ/bPJ/sm//26yEYYB7F0ZptHBgijVjr1ENGqwIWLHrtgQBUUFVMQuImJFQKr47nPOzODM58z3zQwziMu8z3MefZjvlu9+973lnHPPdYMLLrRhuAn/4IILbQkuArjQpuEigAttGi4CuNCm4SKAC20aLgK40KbhIoALbRouArjQptGiBKirb0DpnQocv1SC9YfzMW/HAUxcvxMxaVsQt3oLEtMzsHDPIWzLK0RhSRluVlThfuMDYTZ24dy1m5i6aTeGJK1A0OI1WJudh8qaWuFjLljAoTMX0XtmMgbOWWZW+s5aghHLN+JW5T1h0hZFbf1dnLu5E6eur0fh9Y0s9P+Ld/ai4X618HHnEoA6b1VNHXafOIPoVZvxzYQkdNXEoFPPIDzVIxAdfQPQwVeD9j46of937B7Avz3bJxQfhCag54xFmLopA8cuXkFtQwMePLCNEPT893uz8ZpiFDp4a+AuV6OdtwZPdQ/A/yfMwbmym8IkLpjBsn2H4f6NH7efWfHwxzsBsbh047YwaQvjAU7f2IyVeb2xqqDfQ8nvi9yS79GIRpOnnUKAmvp6FFwuxbh12/H7YRPwbN8wuHkpdeKjhVv3AOvEWwM3mT/cvNV4fuAwfBE3C9/tysLFG7dRf/++sFiz2FlQhBcGRMBNrn40f09//GPsXNTUNwiTuSDA8sxcuMmUj7ahQeRqvBMcj8s37wiTtjhqGyqRcS4Wqfm9kVYwgGVVQX+knRiAS3cyTZ51KAHqGu4j71IJQpLX4FXFKO5gbl4quPloHm0wW4XJoGT5dchYTNqwE5du3kajyIxAM1DPGYt19RDmR+Kj4dlo/eECYVIXBHiSCEAoLj+ENScGI406vp4Eqfl9sel0KMprLjc95zAC0NQ3bt0OvKaIgpunQtfxhY3kKPHUzSb/FTEei/Ycwq0q8+vOO1XV+GjkZPOjv0G8lBi7bocwqQlKbt/FjoIink3MCf2WdeaiKBmfdDxpBKClUMb5OO70BgKQpOT1wJGSRU1POYQAO/JP48uYmbpOT43ka6aBHC2+Wrh5+OOpnoHoP3sJ8otLhdVCdV09L3EszgDdtXD31vDGWwyL92Tjxf7heGnwcLNCv/0pMpGXfv+peNIIUFN/B9uKRmJVfj+TZRARovB6etNzzSJAw/37mLltH37pHwU3D4Vjljq2Co3uHgp8NHwyNuQ+upSZvysL7Wn5JBfMSETSbgp8GDoWxbfKhclMMGf7frh189MR3Jx0U+ANbTQT7j8VTxoBCq6tRmp+H8Ho3wuZl6ag/n5V03N2E6C6vh6jUtLxXO8Q8YYxJ9T5qFMaZgxjoY5KRLJ1FvH0x2uDhiN5b45JPe9W1yI4eQ2e6hkEt2+G6ohKnbmbH94LjDVLGiHm7TwgvoySq/FucLxrBmglBLhdfQFrT/rzcmdlfm+WFXndsakwGOU1l0yetYsANPKHL12Hp/nFbVjrU6fvpuCG7NgzCC8MjMAvlFF4OyAWb2lj8JpfJLr0D4M7PUsdlZYutNQR5mNOZEr8eGAE0g4dE1YX5fdqsPxALgbNWYrPx0zHPxPmIDIlHQfPXBQ+ahYuAjw5BGhovIejJUuw4ZSGOzxJemEgtp8ZieLybOHj9hDgAWJXb0WnHoGsnnykIcwJkcRTgc79wvDV2LlsE1iRdQQ55y/j5JVrOH21DIVXy3CiuBT7T5/Hwt2HELZkLT6JTNSRgYhA5BHmS0IE8VTgN2HjsOtEEWuiLKH8XjWKb91B6Z27os8JkbQrS5IA7wUnoK7hP1ed+qQQoPFBAyprS3G3tgQVtVdRwf+WoKquDA8emNoACDYTYEVmLp7tHWxd56dljEyJnylHcYfOOXeZrbu19Q0Q05eQNoXW01dv38W244XoPeN7dO4X+qhmiTq/XIW/x89iIglB+dDoX15Vw/9WVteyYY6korqW/0aaohqjtfv9xkbcq6trkvr7jZi5da8kAd4JimdtFC0NjdMbS1VdHeqstF/YAkN70XKvoqaW29fRaGkC0DtU1taiSkJoUGvO+9pEAOpkr2tirFv2kLW1ZxD6z1mKguJSm0ZcIWhpkXGiCH+NnsFaGzam+ZAGR41Bc5ehrLxSmIRB6su/xczAn6Om4i+jp5mVPw6fhOmb9zSlyTx9AZ/GzMAX8bNYvkyYg/dCEsSXYr5ant0+j52JL+JnN6UVyl/GTMOCjIMmdbQVDY2NrHJem5OH0SvT0W/2EnhMSsKX8bO5fT6PncGaL58pC6FcsBKztu5D9pmLTHhbrejGaEkC7D55Bl+N+xafxczE32LNySz8LWYm/jx6GgbPW45rFr6/NbCaAA33G9F92iLxRjBqjJ/5jWIdvSN14+S7E7liI57uGYTOvUPYh0iM/eTm0JGWamSBJtKak38NQeDCVU1p1mTnwe0bgcbHqtlO+6h2SChfD8GwpetM6mgNyOp94fotzN2+H/8c/y1eGDQM7XsGsQtCk/KA8qf3MZQlU8JdpkQ7Xy069QnGu0HxCElei4wTZ1BRUycsQhItQQAid2rWUbw8ZMRDI6o5oXp088P7QXHYf/qC6GpCClYTYF1OPtp3DxQfCbkhVLwhpIZ2Fr7dkYnvMsR194TzZTfRqU+IeJ09/RH4/eqmNOsO5+saWficI8TTH8NXbDSpoxhoOVZUep1H+te1+pmXyEzvI/ZOQqFnicSe/ni2byi+GT8PW4+fsskZ0NkEuFdbh8SNGehM30tswKHZX67CJ1FT2amyubCKALS+/Cx2hngD6Buhq2oM9heeF2bxWPAkE+B2VTXbMN4OjNVpxKhOtqqGzQmpmD0UrIVTJKXgVEmZsGizcCYByu5WIjR5ja5uop1fg3beavw9YTbOld0QZmMXrCJAem4BniE9ulhH8tagS78wrM7OEyZ/bLCHAGtz8nUf2jDK2jLaCtMIxUOB4cs3mNTRHM6V3WKVLacR63TNEepsngr8IWI8NuaeEFbhETiLAIVXr8N36iJpR0lvnRdv9+mLUXxT3HBpCyQJQEv4vrOTRdwJ9OKlYie41gR7CKDbAww1WnMqLatgjYXKMDwvXLMa5F+DEb50vUkdhci7fBVfxM7Ujfpio6GwbFYMkIKAjIhEODPPCUVPyp/5RWLZ/sPCqpjAGQTIPH0e/zN6qrS9R65mN3m/eSk8WzgSkgQoLa/Ay34jxd0c5Cq8FRjHOvbWBHsIQN6sQ5NSoPpuFYt2URo+j5kh/v4+Wt6Y+s1PgXqhLp05GZy0AuuO5JvU0Rhnr93Ap9QhqPNLdWCqD7mK07MktD+g9zS4kPPf/cXVtwaRKfHKoOFYl2N59nY0AVIOHMV7QXH6zm8mv6Z8VazIGLZsA6utHQ1JAqzOPi4+onCjqxGdtkWY9LHDHgLQxrNSbysgof3P7G37xTuS/uPfrrqHqtqHaYVC+Voylt25Vw2PiUk6T1ex+nKdSaulxlvaaMgTv0NM2lYk7cxC8t5sLNp9CFM374Fi/kp8PGIyOpHNhqzvYgQmkSnZGn/MwsbSUQRobHyAKZt246eDR+iIKszHWLxUeK5vCMav38lt5wxIEiD4+zXim0IfDboMiMDpUus2Uy0JewhgDqS7lyLAeyHx7CJiL6gTt6MyxOpKv3n6473geEzZlIHjF6/gWnkFk1aIu9U1OFN6AysPHoXnpPk6Aoi9A4lMiX9NSDKrWnYEAWhwoP70A/omYn2K81Ph+f7hrPqlk4DOgigBHuABvh7/reSLfxo93exHeNxwFAGc7QuUc74YPyHdt1gZ+vX94LnL2HXE2hNxhBsVVTxD/GToSPGO56NFB98Adv8WorkEKLlVDu+pC/GUYZkmTG8sXiq2BRB5bXlPeyBKAJqWP4pMFG80mRJhS2w37rQEngQCkHV2IGl8aPMszNcgvlq08w1A1MpNPIraAxqgdhScxi9Vo8U7oJcKf4qcgluVD12GCc0hAPl4fTpmGtzZ01fkW3A+Kq5jeu4JhxpRLUGUAJdv3sa7wQniH9/Tn53FWiOeBAKcLrmGLv3DxevorYZmYarF/YMt2HL8JF4cGCG6J3D30XIHNIY9BCBy78wvYm9fHkTF3pH2mF4qvB0Qg32F55pl3bUFogQgrQRbIMXUcV5KpGUfFyZtFXgSCBC/ZptE3ir8ccQki8c+7UHc6m260VhYlkG8VOg3e6lJGlsJQL5fyfty8MrQSPEVBAl9Hy8V/jhsIo6cf3hetyUgToDS6+iqiZYggMpFADsJQP5V5MRmsWP5ajlETErWUWHSZoH2BB+EjrX8XeVqvB0Yzx6sBlhLgKt37rJH6vj1O/AMaaDE2o2EnBppHzl6Gi+VWhqiBOAlUEi8+Et4+rPJvjWitRPg7LWbeF1sgPFS4bfh49mrlUZUWgI5QihaRlTqJsvv5KPBDwdGIKvo4YEhawjwfuhYZJ+7hIBFq3Vtbum9DOKrZcdG0lKRs9/jgCgBaBP83xRVQWwKkykRsUzcuvm40NoJsPfUOXTqE2p5Pe6txluBsRi1Mh0jVmzkyGuOkNGpm+CVuADu5Clrrm18tWjfIxBL9j08XipJAB8NfqoYhc/GzNC1ldhG2yjNa8ooFD1GFbooAe4/aMRX4+aKv7hcjb9GT2+xTYstaO0EIA9b0cGFRO+85nCRq3Sn7cwJtZdcjSnpGU11lSSAIR09I6XpMXqe3Nonp+8yaZeWhCgBCEFsCBP5+L5a/HDgMBRdvS5M+tjR2gmQvO+wzhVAmJ9QqP7OEGE5xiJTIm711qa6WkUAe8RbjRf6h2Olg/c51kKSAGmHjsNdqsHkatYstDa0dgLQgSGrCPA4ROZv4t7iNAKQkO5fPYb3Dy0NSQJQNOeXhkg5w6nxTmAcrkjE12lptHYC0KgnSQCqOz3T0vL1YHbPMKBZBKAlkSVfMoPI/PFJ1BQ+B96SkCQAu0PPSpZ8eVJlhS9rXRbh1k4AOpUluhzx1eIH/cPxu/Dx+H0LCpX369CxWLrvoYu03QTw1qBTryC0E/5dKNQGchV6zUhmTVVLQZIABIrl37GHxIEYHy2e6xeG9NyTwuSPDa2dAGT0+dHg4ZZnV7kKvwkfxypC0q3TwfaWFGM/HLsI4KVkNe/Kg8fwRZw+dKbwGWPx0XIUv4Q1203ayZmwigD3autZ0+Mmk3gBbzXe0ETj8DnnWvPIR8SaCAetnQBkkPp9xASdL78wTxLSk/cOcer5amthEwF4NFfzuxksuxS79U1ttBUk0OC5PqHsCNcSsIoAhNSDR9HRmkPxXkr8Lmwcss9dtqqT2goyCNHHWJ19TNJTsLUTgEA3q4h2LJkSfWYmP3ZvW6sJQJedeGv48hGhcWvD4QKd35OUgUyuxq9Uo5F7odgkvTNgNQEoQJR34nfWNYJMyS4UtMmzJfKAFCj+C4Vgf6ZXMJ7tE8xXHpHfuyU4igBJVhDgnaA4jmxgK5q0bMI8DaKfBdbkPF53E6sI4KvFMxyteyluWrgqacL6nbqQmlK2ApkSf4ma6vRThlYTgEDnVd+gwFhSDaF/gR/0DUPAojQcuVAsOVqLgY7Cbc8r1B3sIAujXtx9NJy/Je2TowiwbP8RcQJ4q/GqfxQu2HHdEhGY1vmi+ctVeFsby2EjHYmjF68g//JV4Z/NQpIAHH8oBKFL1qHayIdICDrc4pe0Uto7lESm5MBflXYMLNbCJgIQlu4/jM69gqwzddNH9VDg/aB4jExJx66CIly/W2mV1ZgIQ1chkbXULykFr9CBEQ8/0w2j/tYYz4lJZmPEOIoAVG/RDkpOa72CTFwHbMG8HZl8R5poPWX+rJlZf6SgWYMJgY55ph48xhqfT8dMR1GpdIgRSQLI1XgjIBYlt80PRsagc+b/Swf/xc5AkOgP+set2ea0swE2E4AcqSg4bnv6WFJrORJ6jvTKXkr8wj8KHhPmITJlE7vKbjl2CplFF3D0whXkni/G3lNnOURH0q4DCFy8Gl9Gz9Dd78XpLWyeKH8Pf3w0YhI2HTPVQDmKAHRjJQWUEs3HW80RDsgb0laQz9WXcbN0h9iF+RqLTImfDhmJiKXrOc6qraB9xJ5TZ/mA/ksDhzfp/Gm9fr5M3BnNGgJQgGBrlyw0YNHRTtE8SSjcTp8QLD9wRJiFQ2AzAQg0xYUvWcexOa0iAQl1HnpZDwUfuHixXzh+qYjEu4Fx7PFI0Z3f1sTgtSEj0KVviG7EpTj+hmgHwvzM5P3zoSNNjvM5igAUdPaTUVMsk9AgPmpepu0+cRYVgr3J7cpq7D55FqqFq7A175TJbwQK1f6q1JFFEgp56K3he9KoI684kMtuxDSz1tbX8zFWAh0+pz0JjchHLlzG/Iws3nDTQXpuW0M51DZeSo7FWWzmNJcB1hBAeCBGCqQyf7F/hHQfkinxunoMX9XqaNhFAAKtXSnMeXuy8IktD8wJH9A2xNAxXI5BMR/1f6P8xDqtOZEp0aVvGFYdfHg/gKMIQF0qOnWz9LpVPyt29Y/CNxPmcYgUOi7qv2Al/i9hDroqR/P70QEXc0sFmhXJOcyiWtQgHBKF4hWp8ZMBEXg/MI4D8/aYvpiDxSrmp2Dg3GWQT1nI1tV3NNH4YT/9TZ2UTrgBpXrLVeg2ab5FEjiDALSqocDE7buLGAMNIlPh48hEq2cYa2E3AQi0lpyzbT9+NGiYrnGkzN3OEF4CKfBBcAJbVo2tiI4iAOFs2Q3dzZdSnVPfmahD0Lq+I92DbLiiic/E6u4qJuu6MGI2HZCh9uxszUGSprL0oznlTdHT9GpIdx/97Ey/kdD/xdqBfuumQMhi823hDAIQ6IpamslE8+b66VTsRHIKM+8oNIsABPpoNLX/YfhEXSMLRxdnireGox97Jy7AieJH7wdwJAEIkzfusn52omf0Ydz5/8ZpfCn6goaDPZF62RjUnssyD+NVPzpKKNEpTMrTlykU4XOWRKbEb8PGIev0BZP6GOAsAhDIIMgn48S8jknonIKvFmNSNwuzsBvNJoABFKOfDm280D8C7vQiUloNe4Xy9FajPQXi1URzpGhLBihHE6C6tp7vI2inH8kfycsWoUCvPloOWS6cCciAmH32Ej6Lns6321tNOluF8pSruAzaA1AkaktwJgEIdPfEmxwBW4IEPlp07BWMFVm5wizsgsMIYEDO2UvoMysZLw8dgQ40+vGsoL/Uwp6PyCOpXvcvV+Np3wC8ro1mTQhdlC0GRxOAQHsf5XepHLGMP5atRDe8D8W79Nbgd2HjWR9vDlQWhQz/IGQsOlFaub4dbC3TpOyH5T/VPQBvBsTwzCZlxHM2AQh0YeELA8hSLDG4yNX4uXI0Dp1tvvu0wwlgwIGiCwhavAYfho7jnX4HfaMbr1d1xHh444txR9etXXUbPer0Lw8ajo9HJWLs2u1W6a0JfEEG2yyMyxJINz8ELE4TJhUFqRO/35vDt8s8T0caqc6GtTbV3dBJDULlN727Gp17BnHY85ErNkqqHwnUqSZu3IU/jZrK7UDtocvPcDGGfr0vVq6+3Tv6aPCjAeH4bcQEXkqcLbXOeMfGQDpJJmw/g1BoxcBYXGoGAQhT0nfrLMVi34zEQ4GPR0xq9qbYaQQwoKy8Assyj/BVpaQJ+TAoHr/wi+RTQOTS0EEfh4bcATr2CGAtyI8HRKCrIorVo56JC/gM65ZjJ3HPxnt4qXORh+rTPQL58LU56eCl4tj09oAjru3KQu9Zyez41VUxiutO7/B0jyC+xLtTzyB06RvKwWff1cbg64lJmLwxg2cnW0FBsagdKECWLHEBG7LeUEbhlUHD8Hy/UDzbK5jLNC73pYER+JViFD4Mjsc/xn3LWilyUbltwVXBEuiWzQ5yVVP+QqEB7sOQBA6k0BzQMVzSYj3TI5CD4grLMRZ3LxUrE8hT1l44nQDGoEantd62vEK+nX3Shp0YnboZw5ZvwPAVG/gAxtRNe7A08zAbbCgukb2R0Ah0gdrEDTuRsHY7zxzmhE490U33zQFtXGm2IWXAkv05mLZ5D+dNFkzyfZm9PZPvTTh28Qoqaiz7LtkCWrJQmTTTrso+hm93HsDk9AzE68ulgLJULg0+GSfOcDhFuhDQXpCtYXTqFs7bnIxJ28IXiov5ZlkLCoE+aWMGYlZvfaQcY6H+QiK1FBZDixLABRdaG1wEcKFNw0UAF9o0XARwoU3DRQAX2jRcBHChTePfg4ZZzXn4INYAAAAASUVORK5CYII=" alt="Citek"></span><div class="htxt">
+<h1>WMS/ TMS Json Tool</h1>
+<p>Chuyển JSON inbound/outbound sang JSON nhập kho, stock adjust, xuất kho và điền nhanh thuộc tính batch.</p>
+</div></div>
+</header>
+
+<div class="bar">
+  <label>Bộ thuộc tính batch<select id="profSel"></select></label>
+  <label>Áp dụng vào<select id="tgtSel"><option value="out">JSON kết quả (phải)</option><option value="in">JSON nguồn (trái)</option></select></label>
+  <label>Dòng hàng<select id="lineSel"></select></label>
+  <button class="p" id="applyBtn">Điền batch vào JSON</button>
+  <button id="manageBtn">Quản lý bộ batch</button>
+  <span class="sp"></span>
+  <label>Kiểu chuyển đổi<select id="modeSel">
+    <option value="grn">Inbound → Nhập kho (GRN)</option>
+    <option value="adj">Inbound → Stock Adjust</option>
+    <option value="do">Outbound → Xuất kho (DO)</option>
+  </select></label>
+  <button class="p" id="convBtn">Chuyển đổi</button>
+</div>
+
+<div class="panes">
+  <div class="pane">
+    <div class="ph"><b>JSON nguồn (inbound / outbound)</b><button id="sampleBtn">Nạp mẫu</button><button id="fmtIn">Định dạng</button><span class="st" id="stIn"></span></div>
+    <textarea id="src" spellcheck="false" placeholder="Dán JSON inbound hoặc outbound vào đây. Dòng chú thích // được bỏ qua tự động."></textarea>
+  </div>
+  <div class="pane">
+    <div class="ph"><b>JSON kết quả (sửa trực tiếp)</b><button id="fmtOut">Định dạng</button><button id="copyBtn">Sao chép</button><span class="st" id="stOut"></span></div>
+    <textarea id="out" spellcheck="false" placeholder="Kết quả chuyển đổi hiện ở đây, bạn có thể sửa tay."></textarea>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <div class="dh"><b>Bộ thuộc tính batch</b><button id="closeBtn">Đóng</button></div>
+  <div class="dbody">
+    <div class="plist" id="plist"></div>
+    <div class="form">
+      <label class="w">Tên bộ batch<input id="f_name" placeholder="VD: Amoxicillin lô 40319"></label>
+      <label>Ngày sản xuất<input type="date" id="f_prod"></label>
+      <label>Expiration date, shelf life<input type="date" id="f_exp"></label>
+      <label>Vendor Batch Number<input id="f_vb"></label>
+      <label>Số ASN trên WMS<input id="f_asn"></label>
+      <label>Số đăng ký (visa)<input id="f_visa"></label>
+      <label class="w">Ghi chú (note_batch)<input id="f_note"></label>
+      <div class="act">
+        <button class="p" id="saveP">Lưu bộ batch</button>
+        <button id="newP">Tạo mới</button>
+        <button class="d" id="delP">Xóa</button>
+        <button id="expP">Xuất file</button>
+        <button id="impP">Nhập file</button>
+        <input type="file" id="impFile" accept=".json" hidden>
+      </div>
+    </div>
+  </div>
+  <div class="gen">
+    <label>Số lượng bộ random<input type="number" id="g_n" min="1" max="200" value="10"></label>
+    <label>Hạn dùng (tháng)<input type="number" id="g_m" min="1" max="120" value="36"></label>
+    <button class="p" id="genBtn">Tạo ngẫu nhiên</button>
+    <button class="d" id="clrRnd">Xóa các bộ random</button>
+  </div>
+  <div class="hint">Dữ liệu lưu trong trình duyệt của bạn. Dùng Xuất file để sao lưu hoặc chuyển sang máy khác.</div>
+</dialog>
+<div class="foot">Citek JSC · Dữ liệu chỉ lưu trên trình duyệt của người dùng.</div>
+<div id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEY="wms_batch_profiles_v1";
+let profiles=[],curId=null;
+
+function load(){try{profiles=JSON.parse(localStorage.getItem(KEY)||"[]")||[]}catch(e){profiles=[]}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(profiles))}catch(e){toast("Không lưu được vào trình duyệt, hãy dùng Xuất file")}}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2200)}
+
+/* ---------- date helpers ---------- */
+const pad=(n,l)=>String(n).padStart(l,"0");
+function toISO(s){if(!s)return"";s=String(s).trim();let m;
+  if(m=s.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})$/))return`${m[3]}-${pad(m[2],2)}-${pad(m[1],2)}`;
+  if(m=s.match(/^(\d{4})-(\d{2})-(\d{2})/))return`${m[1]}-${m[2]}-${m[3]}`;return s}
+function toDMY(s){const i=toISO(s),m=i.match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[3]}/${m[2]}/${m[1]}`:s}
+const pad18=c=>{c=String(c||"").trim();return/^\d+$/.test(c)?c.padStart(18,"0"):c};
+
+/* ---------- JSON helpers ---------- */
+function parseLoose(txt){
+  let t=txt.replace(/```[a-z_]*\n?/gi,"").replace(/^\s*\/\/.*$/gm,"").trim();
+  if(!t)throw new Error("Trống");return JSON.parse(t)}
+function status(el,ta,ok,msg){el.textContent=msg;el.className="st "+(ok?"ok":"err")}
+function check(ta,el){const v=ta.value.trim();if(!v){el.textContent="";return null}
+  try{const o=parseLoose(v);status(el,ta,true,"JSON hợp lệ");return o}catch(e){status(el,ta,false,"Lỗi: "+e.message);return null}}
+const pretty=o=>JSON.stringify(o,null,2);
+
+/* ---------- mapping ---------- */
+function pickLines(o){
+  if(o&&Array.isArray(o.item))return{arr:o.item,style:"low"};
+  if(o&&o.POS&&o.POS.PO_LINE)return{arr:o.POS.PO_LINE,style:"up"};
+  if(o&&o.SOS&&o.SOS.SO&&o.SOS.SO.ORDER_LINE)return{arr:o.SOS.SO.ORDER_LINE,style:"up"};
+  return null}
+const bf=l=>({production_date:l.PRODUCTION_DATE,expiry_date:l.EXPIRY_DATE,vendor_batch:l.VENDOR_BATCH,asn_no:l.ASN_NO,visa:l.VISA,note_batch:l.NOTE_BATCH});
+
+function mapGRN(s){const h=s.POS.PO,L=[].concat(h.PO_LINE||s.POS.PO_LINE||[]);
+  return{order_ref:h.REF_NO||"",sum_code:h.SUPPLIER_CODE||"",etd_date:toISO(h.ETD_DATE),grn_date:toISO(h.ASN_DATE),
+    note_h:h.REMARKS1||"",transport:h.TRANSPORT||"",transport_name:h.TRANSPORT_NAME||"",contract_no:h.CONTRACT_NO||"",zcancellation:"",
+    item:L.map(l=>{const b=bf(l);return{grn_line:l.ORIG_LINE_NO||"",prod_code:pad18(l.PROD_CODE),prod_name:l.PROD_NAME||"",qty:l.QTY??0,
+      uom_code:String(l.UOM_CODE||"").toUpperCase(),lot_no:l.LOT_NO||"",po_number:l.PO_NO||"",po_item:l.ORIG_LINE_NO||"",
+      whs_code:l.PLANT||"",inv_status:l.STORAGE_LOC||"",note_i:"",production_date:toISO(b.production_date),expiry_date:toISO(b.expiry_date),
+      vendor_batch:b.vendor_batch||"",asn_no:b.asn_no||"",note_batch:b.note_batch||"",visa:b.visa||""}})}}
+
+function mapADJ(s){const h=s.POS.PO,L=[].concat(h.PO_LINE||s.POS.PO_LINE||[]);const d=toISO(h.ASN_DATE);
+  return{trans_code:"STK-ADJ",adjust_date:d,h_text:"",doc_num:"",
+    item:L.map((l,i)=>{const b=bf(l),p=toISO(b.production_date),e=toISO(b.expiry_date),v=b.vendor_batch||"";
+      return{line_no:String(i+1),prod_code:pad18(l.PROD_CODE),to_prod_code:pad18(l.PROD_CODE),prod_name:l.PROD_NAME||"",qty_to_adjust:l.QTY??0,
+        uom:l.UOM_CODE||"",fr_inv_status:l.STORAGE_LOC||"",inv_status:"",lot_no:l.LOT_NO||"",whs_code:l.PLANT||"",l_text:"",
+        production_date:p,to_production_date:p,expiry_date:e,to_expiry_date:e,vendor_batch:v,to_vendor_batch:v,asn_no:b.asn_no||"",note_batch:b.note_batch||""}})}}
+
+function mapDO(s){const h=s.SOS.SO,L=[].concat(h.ORDER_LINE||[]);
+  return{order_ref:h.ORDER_REF||"",cum_code:h.CUST_CODE||"",cum_name:h.CUST_NAME||"",addressnm:h.ADDRESS1||"",address_no:h.ADDRESS_NO||"",contact:"",
+    addressnn:h.ADDRESS1||"",wadat:toISO(h.ORDER_DATE),wadat_ist:toISO(h.REQ_DELIVERY_DATE||h.ORDER_DATE),note_h:h.REMARKS1||"",zcancellation:"",
+    transport:h.TRANSPORT||"",transport_name:h.TRANSPORT_NAME||"",contract_no:"",
+    item:L.map(l=>({do_line:l.ORIG_LINE_NO||"",prod_code:String(l.PROD_CODE||"").trim(),prod_name:"",qty:l.QTY_ORDERED??0,
+      uom_code:String(l.UOM_CODE||"").toUpperCase(),whs_code:l.PLANT||"",inv_status:l.STORAGE_LOC||"",lot_no:l.LOT_NO||"",note_i:l.LINE_REMARKS||"",
+      vendor_batch:l.VENDOR_BATCH||"",asn_no:l.ASN_NO||"",visa:l.VISA||""}))}}
+
+function convert(){
+  const s=check($("src"),$("stIn"));if(!s){toast("JSON nguồn chưa hợp lệ");return}
+  const m=$("modeSel").value;
+  try{
+    if(m==="do"){if(!(s.SOS&&s.SOS.SO))throw new Error("JSON nguồn không phải outbound (thiếu SOS.SO)")}
+    else if(!(s.POS&&s.POS.PO))throw new Error("JSON nguồn không phải inbound (thiếu POS.PO)");
+    $("out").value=pretty(m==="grn"?mapGRN(s):m==="adj"?mapADJ(s):mapDO(s));
+    check($("out"),$("stOut"));refreshLines();toast("Đã chuyển đổi")
+  }catch(e){toast(e.message)}}
+
+/* ---------- apply batch profile ---------- */
+function refreshLines(){
+  const ta=$(($("tgtSel").value==="out")?"out":"src"),sel=$("lineSel"),keep=sel.value;
+  let n=0;try{const o=parseLoose(ta.value),p=pickLines(o);n=p?p.arr.length:0}catch(e){}
+  sel.innerHTML='<option value="all">Tất cả dòng</option>'+Array.from({length:n},(_,i)=>`<option value="${i}">Dòng ${i+1}</option>`).join("");
+  if([...sel.options].some(o=>o.value===keep))sel.value=keep}
+
+function applyBatch(){
+  const p=profiles.find(x=>x.id===$("profSel").value);if(!p){toast("Chưa có bộ batch, bấm Quản lý bộ batch để tạo");return}
+  const ta=$(($("tgtSel").value==="out")?"out":"src");
+  let o;try{o=parseLoose(ta.value)}catch(e){toast("JSON đang thao tác chưa hợp lệ");return}
+  const pl=pickLines(o);if(!pl||!pl.arr.length){toast("Không tìm thấy dòng hàng trong JSON");return}
+  const skip=new Set();
+  const w=$("lineSel").value,idx=w==="all"?pl.arr.map((_,i)=>i):[+w];
+  idx.forEach(i=>{const l=pl.arr[i];if(!l)return;
+    if(pl.style==="low"){
+      const set=(k,v)=>{if(v===""||v==null)return;if(k in l)l[k]=v;else skip.add(k)};
+      set("production_date",p.prod);set("expiry_date",p.exp);set("vendor_batch",p.vb);set("asn_no",p.asn);set("note_batch",p.note);set("visa",p.visa);
+      if("to_production_date" in l)set("to_production_date",p.prod);
+      if("to_expiry_date" in l)set("to_expiry_date",p.exp);
+      if("to_vendor_batch" in l)set("to_vendor_batch",p.vb)
+    }else{
+      const set=(k,v)=>{if(v===""||v==null)return;if(k in l)l[k]=v;else skip.add(k)};
+      set("PRODUCTION_DATE",toDMY(p.prod));set("EXPIRY_DATE",toDMY(p.exp));set("VENDOR_BATCH",p.vb);set("ASN_NO",p.asn);set("NOTE_BATCH",p.note);set("VISA",p.visa)}});
+  
+  ta.value=pretty(o);check($("src"),$("stIn"));check($("out"),$("stOut"));
+  toast(`Đã điền "${p.name}" vào ${idx.length} dòng`+(skip.size?` (bỏ qua vì JSON không có: ${[...skip].join(", ")})`:""))}
+
+/* ---------- profile UI ---------- */
+function renderSel(){const s=$("profSel"),keep=s.value;
+  s.innerHTML=profiles.length?profiles.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join(""):'<option value="">(chưa có bộ batch)</option>';
+  if(profiles.some(p=>p.id===keep))s.value=keep}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function renderList(){const l=$("plist");
+  l.innerHTML=profiles.map(p=>`<button data-id="${p.id}" class="${p.id===curId?"on":""}">${esc(p.name)}</button>`).join("")||'<span class="hint">Chưa có bộ batch nào</span>';
+  l.querySelectorAll("button").forEach(b=>b.onclick=()=>{curId=b.dataset.id;fill();renderList()})}
+const F={name:"f_name",prod:"f_prod",exp:"f_exp",vb:"f_vb",asn:"f_asn",visa:"f_visa",note:"f_note"};
+function fill(){const p=profiles.find(x=>x.id===curId)||{};Object.entries(F).forEach(([k,id])=>$(id).value=p[k]||"")}
+function saveP(){const d={};Object.entries(F).forEach(([k,id])=>d[k]=$(id).value.trim());
+  if(!d.name){toast("Nhập tên bộ batch");$("f_name").focus();return}
+  let p=profiles.find(x=>x.id===curId);
+  if(!p){p={id:"p"+Date.now().toString(36)};profiles.push(p);curId=p.id}
+  Object.assign(p,d);persist();renderList();renderSel();$("profSel").value=p.id;toast("Đã lưu bộ batch")}
+function delP(){if(!curId)return;const p=profiles.find(x=>x.id===curId);
+  if(!p||!confirm(`Xóa bộ batch "${p.name}"?`))return;
+  profiles=profiles.filter(x=>x.id!==curId);curId=null;persist();fill();renderList();renderSel()}
+
+$("manageBtn").onclick=()=>{curId=$("profSel").value||null;fill();renderList();$("dlg").showModal()};
+$("closeBtn").onclick=()=>$("dlg").close();
+$("saveP").onclick=saveP;$("delP").onclick=delP;
+$("newP").onclick=()=>{curId=null;fill();renderList();$("f_name").focus()};
+$("expP").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([pretty(profiles)],{type:"application/json"}));a.download="batch-profiles.json";a.click()};
+$("impP").onclick=()=>$("impFile").click();
+$("impFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const a=JSON.parse(r.result);if(!Array.isArray(a))throw 0;
+    a.forEach(x=>{if(x&&x.name){x.id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);profiles.push(x)}});
+    persist();renderList();renderSel();toast("Đã nhập bộ batch")}catch(_){toast("File không đúng định dạng")}};
+  r.readAsText(f);e.target.value=""};
+
+/* ---------- random generator ---------- */
+const rInt=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const rStr=(n,cs)=>Array.from({length:n},()=>cs[rInt(0,cs.length-1)]).join("");
+const AL="ABCDEFGHJKLMNPQRSTUVWXYZ",DG="0123456789";
+const isoD=d=>`${d.getFullYear()}-${pad(d.getMonth()+1,2)}-${pad(d.getDate(),2)}`;
+function genProfiles(){
+  const n=Math.max(1,Math.min(200,parseInt($("g_n").value)||10)),mo=Math.max(1,Math.min(120,parseInt($("g_m").value)||36));
+  const today=new Date(),made=[];
+  for(let i=0;i<n;i++){
+    const pd=new Date(today.getFullYear(),today.getMonth(),today.getDate()-rInt(0,540));
+    const ed=new Date(pd.getFullYear(),pd.getMonth()+rInt(Math.max(1,mo-12),mo),pd.getDate()-1);
+    const vb="VB"+rStr(2,AL)+rStr(6,DG);
+    made.push({id:"p"+Date.now().toString(36)+i+rStr(3,DG),name:vb,rnd:true,prod:isoD(pd),exp:isoD(ed),vb:vb,
+      asn:"ASN"+rStr(9,DG),visa:"VN-"+rStr(1,AL)+rStr(5,DG),note:""})}
+  profiles.push(...made);persist();curId=made[0].id;fill();renderList();renderSel();$("profSel").value=made[0].id;
+  toast(`Đã tạo ${n} bộ batch ngẫu nhiên`)}
+function clearRnd(){const k=profiles.filter(p=>p.rnd).length;
+  if(!k){toast("Chưa có bộ random nào");return}
+  if(!confirm(`Xóa ${k} bộ batch random?`))return;
+  profiles=profiles.filter(p=>!p.rnd);persist();curId=null;fill();renderList();renderSel();toast(`Đã xóa ${k} bộ random`)}
+$("genBtn").onclick=genProfiles;$("clrRnd").onclick=clearRnd;
+
+/* ---------- misc wiring ---------- */
+$("convBtn").onclick=convert;$("applyBtn").onclick=applyBatch;
+$("tgtSel").onchange=refreshLines;
+$("src").oninput=()=>{check($("src"),$("stIn"));if($("tgtSel").value==="in")refreshLines()};
+$("out").oninput=()=>{check($("out"),$("stOut"));if($("tgtSel").value==="out")refreshLines()};
+$("fmtIn").onclick=()=>{const o=check($("src"),$("stIn"));if(o)$("src").value=pretty(o)};
+$("fmtOut").onclick=()=>{const o=check($("out"),$("stOut"));if(o)$("out").value=pretty(o)};
+$("copyBtn").onclick=()=>{const v=$("out").value;if(!v)return;
+  (navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast("Đã sao chép"),()=>{$("out").select();document.execCommand("copy");toast("Đã sao chép")})};
+$("sampleBtn").onclick=()=>{
+  const m=$("modeSel").value;
+  const inb={POS:{PO:{REF_NO:"0180000376",ASN_DATE:"27/11/2026",ETD_DATE:"27/11/2026",TRANS_CODE:"EL",SUPPLIER_CODE:"1000000000",REMARKS1:"",DOCUMENT_CATEGORY:"7",TRANSPORT:"",TRANSPORT_NAME:"",CONTRACT_NO:"INV123",ZSTATUS_H:"1"},
+    PO_LINE:[{ORIG_LINE_NO:"000010",PROD_CODE:"24196899",PROD_NAME:"AMOXICILLIN 500MG CAPSULES 10'S",QTY:100,UOM_CODE:"Box",OVERDELIVERY_TOLERANCE:0,LOT_NO:"",PLANT:"1110",STORAGE_LOC:"1111",GROSS_WT:"           9500.000",PO_NO:"4500000479",PO_TYPE:"NB",VENDOR_BATCH:"",EXPIRY_DATE:"",PRODUCTION_DATE:"",ZSTATUS_I:"1"}]}};
+  const outb={SOS:{SO:{ORDER_REF:"0080011657",TRANS_CODE:"NL",CUST_CODE:"5000000075",CUST_NAME:"",ADDRESS_NO:"5000000075",ADDRESS1:"Lô CC09, đường Lý Sơn, Phường Bồ Đề, Hà Nội",ADDRESS2:"",ADDRESS3:"",ZIP_CODE:"",TRANSPORT:"",TRANSPORT_NAME:"",ROUTE:"",ORDER_DATE:"27/11/2026",DELIVERY_DATE:"",REQ_DELIVERY_DATE:"27/11/2026",RETURN_COMMENT:"",REMARKS1:"",ZSTATUS_H:"1",COUNTRY_CODE:"",
+    ORDER_LINE:[{ORIG_LINE_NO:"000010",PROD_CODE:"24196899",PLANT:"1110",STORAGE_LOC:"",QTY_ORDERED:10,UOM_CODE:"BOX",SALES_UOM:"Box",LINE_REMARKS:"",LOT_NO:"",ZSTATUS_I:"1",VENDOR_BATCH:"",ASN_NO:"",PRODUCTION_DATE:"",EXPIRY_DATE:"",VISA:"",MIN_SHELF_LIFE:""}]}}};
+  $("src").value=pretty(m==="do"?outb:inb);check($("src"),$("stIn"))};
+
+load();
+if(!profiles.length){profiles=[{id:"p0",name:"Mẫu: Amoxicillin 40319",prod:"2026-10-01",exp:"2029-09-30",vb:"VENDORRRBATCHH",asn:"ASNNOOOOO123",visa:"VISSSSAAA",note:""}];persist()}
+renderSel();refreshLines();
+</script>
+</body>
+</html>
